@@ -3,16 +3,20 @@ import core
 
 def test_find_product_by_id():
     product = core.generate_product_by_id(0)
+    assert product is not None
     assert product["name"] == "Advanced Adapter #0"
     product = core.generate_product_by_id(1)
+    assert product is not None
     assert product["name"] == "Advanced Analyzer #1"
     last_element = len(core.ADJECTIVES) * len(core.NOUNS) - 1
     product = core.generate_product_by_id(last_element)
+    assert product is not None
     assert product["name"] == f"Versatile Hub #{last_element}"
 
 
 def test_find_product_by_id_not_found():
     product = core.generate_product_by_id(999)
+    assert product is not None
     assert product["name"] == "Efficient Hub #999"
 
 

@@ -1,5 +1,6 @@
-from dataclasses import dataclass
 import random
+from dataclasses import dataclass
+
 import core
 
 SECTIONS = [
@@ -218,7 +219,7 @@ def generate_mutations(
     category_chaos: int,
     category: str,
     product_chaos: int = 0,
-    product_id: int | None = None,
+    product_id: int = 0,
 ) -> list[Mutation]:
     """
     Generate a list of mutations based on the chaos degree and category.
@@ -285,29 +286,29 @@ class Skeleton:
         self._apply_mutation()
 
     def _apply_mutation(self):
-        for i, mutation in enumerate(self.mutations):
+        for mutation in self.mutations:
             match mutation:
                 case Reorder(step):
                     self.sections = make_random_move(step, self.sections, self.category)
-                case AddDescriptionId(step, _):
+                case AddDescriptionId():
                     self.description_id = mutation.get_id()
-                case AddBackToProductsId(step, _):
+                case AddBackToProductsId():
                     self.back_to_products_id = mutation.get_id()
-                case AddLeaveReviewId(step, _):
+                case AddLeaveReviewId():
                     self.leave_review_id = mutation.get_id()
-                case AddCheckoutId(step, _):
+                case AddCheckoutId():
                     self.checkout_id = mutation.get_id()
-                case AddNavigationId(step, _):
+                case AddNavigationId():
                     self.navigation_id = mutation.get_id()
-                case AddPriceId(step, _):
+                case AddPriceId():
                     self.price_id = mutation.get_id()
-                case AddImageId(step, _):
+                case AddImageId():
                     self.image_id = mutation.get_id()
-                case ChangeCheckoutText(step, product_id):
+                case ChangeCheckoutText():
                     self.checkout_text = mutation.get_text()
-                case ChangeLeaveReviewText(step, product_id):
+                case ChangeLeaveReviewText():
                     self.leave_review_text = mutation.get_text()
-                case FlipLastName(step):
+                case FlipLastName():
                     self.last_name = mutation.flip()
-                case FlipEmail(step):
+                case FlipEmail():
                     self.email = mutation.flip()

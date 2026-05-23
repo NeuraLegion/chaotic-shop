@@ -1,20 +1,20 @@
-import core.skeleton as skeleton
 import core
-from core.skeleton import Skeleton, SECTIONS
+import core.skeleton as skeleton
+from core.skeleton import SECTIONS, Skeleton
 
 
 def test_skeleton_initialization():
     category = core.ADJECTIVES[3]
-    skeleton = Skeleton(chaos_degree=2, category=category)
-    assert skeleton.sections != SECTIONS
+    s = Skeleton(chaos_degree=4, category=category, product_id=0)
+    assert s.sections != SECTIONS
 
 
 def test_skeleton_multiple_mutations():
     category = core.ADJECTIVES[2]
-    skeleton_a = Skeleton(chaos_degree=5, category=category)
-    assert skeleton.SECTIONS != skeleton_a.sections
-    assert set(skeleton.SECTIONS) == set(skeleton_a.sections)
-    skeleton_b = Skeleton(chaos_degree=5, category=category)
+    skeleton_a = Skeleton(chaos_degree=5, category=category, product_id=0)
+    assert skeleton_a.sections != SECTIONS
+    assert set(skeleton_a.sections) == set(SECTIONS)
+    skeleton_b = Skeleton(chaos_degree=5, category=category, product_id=0)
     assert skeleton_b.sections == skeleton_a.sections
 
 

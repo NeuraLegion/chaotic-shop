@@ -38,5 +38,8 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
-[tool.ty.src]
-root = "./src"
+[tool.ruff.lint.per-file-ignores]
+"src/core/names.py" = ["E501"]
+
+[tool.ty.environment]
+root = ["./src"]

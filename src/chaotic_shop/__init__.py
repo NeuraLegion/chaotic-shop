@@ -1,29 +1,30 @@
+import os
+import time
+
 from fasthtml.common import (
-    Title,
-    Aside,
-    Strong,
-    Img,
-    Section,
-    Div,
     H1,
-    P,
-    Article,
     A,
+    Article,
+    Aside,
+    Div,
     Header,
-    Nav,
-    Link,
-    Ul,
+    Img,
     Li,
-    serve,
-    fast_app,
-    Titled,
+    Link,
     Main,
+    Nav,
+    P,
+    Section,
+    Strong,
+    Title,
+    Titled,
+    Ul,
+    fast_app,
+    serve,
 )
+
 import core
 from chaotic_shop.product_page import product_page
-import time
-from typing import List, Tuple
-import os
 
 app, rt = fast_app(
     hdrs=(
@@ -60,7 +61,7 @@ def navigation():
     )
 
 
-def breadcrumbs(crumbs: List[Tuple | str]) -> Nav:
+def breadcrumbs(crumbs: list[tuple | str]):
     """
     Generate a breadcrumb navigation.
     :param crumbs: Tuples of (label, href) or a single string for the current page.
@@ -76,7 +77,7 @@ def breadcrumbs(crumbs: List[Tuple | str]) -> Nav:
                 for crumb in crumbs
             ],
         ),
-        **{"aria-label": "breadcrumb"},
+        **{"aria-label": "breadcrumb"},  # ty: ignore[invalid-argument-type]
     )
 
 

@@ -1,45 +1,46 @@
 from fasthtml.common import (
-    Title,
-    Main,
-    Strong,
-    Img,
-    Div,
     H1,
     H2,
-    P,
     A,
-    Form,
-    Input,
-    Textarea,
-    Label,
-    Nav,
-    Ul,
-    Li,
     Aside,
+    Div,
+    Form,
+    Img,
+    Input,
+    Label,
+    Li,
+    Main,
+    Nav,
+    P,
     Section,
+    Strong,
+    Textarea,
+    Title,
+    Ul,
 )
+
+import chaotic_shop
 import core
 from core.skeleton import Skeleton
-import chaotic_shop
 
 
 def product_page(product_id: int):
     categories = core.ADJECTIVES
     product = core.generate_product_by_id(product_id)
-    category = product["category"]
-    skeleton = Skeleton(
-        chaos_degree=chaotic_shop.CATEGORY_CHAOS,
-        category=category,
-        product_chaos=chaotic_shop.PRODUCT_CHAOS,
-        product_id=product_id,
-    )
-    elements = skeleton.sections
     category_list = Nav(
         Ul(*[Li(A(category, href=f"/category/{category}")) for category in categories]),
         _class="sidebar",
     )
 
     if product:
+        category = product["category"]
+        skeleton = Skeleton(
+            chaos_degree=chaotic_shop.CATEGORY_CHAOS,
+            category=category,
+            product_chaos=chaotic_shop.PRODUCT_CHAOS,
+            product_id=product_id,
+        )
+        elements = skeleton.sections
         next_id = core.next_product_id_in_category(product["category"], product_id)
         previous_id = core.previous_product_id_in_category(
             product["category"], product_id

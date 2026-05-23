@@ -1,11 +1,14 @@
+import os
+from collections.abc import Generator
+
 from .names import (
     ADJECTIVES,
-    NOUNS,
     DESCRIPTIONS,
+    NOUNS,
+)
+from .names import (
     CATEGORIES_DESCRIPTIONS as CATEGORIES_DESCRIPTIONS,
 )
-from typing import Generator
-import os
 
 NUMBER_OF_PRODUCTS = int(os.getenv("NUMBER_OF_PRODUCTS", 1000))
 
@@ -72,7 +75,9 @@ def product_generator() -> Generator[dict]:
     """
 
     for i in range(NUMBER_OF_PRODUCTS):
-        yield generate_product_by_id(i)
+        product = generate_product_by_id(i)
+        if product is not None:
+            yield product
 
 
 def get_products_by_category(category: str) -> Generator[dict]:
@@ -80,7 +85,9 @@ def get_products_by_category(category: str) -> Generator[dict]:
 
     for i in range(0, NUMBER_OF_PRODUCTS):
         if i // len(NOUNS) % len(ADJECTIVES) == index:
-            yield generate_product_by_id(i)
+            product = generate_product_by_id(i)
+            if product is not None:
+                yield product
 
 
 def next_product_id_in_category(category: str, id: int) -> int | None:
