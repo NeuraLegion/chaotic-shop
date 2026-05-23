@@ -6,7 +6,17 @@
         {
             "label": "Ruff Format",
             "type": "shell",
-            "command": "ruff format"
+            "command": "uv run ruff format"
+        },
+        {
+            "label": "Ruff Check",
+            "type": "shell",
+            "command": "uv run ruff check"
+        },
+        {
+            "label": "Ty Check",
+            "type": "shell",
+            "command": "uv run ty check src"
         }
     ]
 }

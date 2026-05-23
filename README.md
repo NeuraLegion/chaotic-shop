@@ -24,14 +24,14 @@ will be generated. The default is 1000.
 So, to run shop with no difference between products, you can run:
 
 ```sh
-$ CATEGORY_CHAOS=0 PRODUCT_CHAOS=0 poetry run chaotic_shop
+$ CATEGORY_CHAOS=0 PRODUCT_CHAOS=0 uv run chaotic_shop
 ```
 
 If you want to test how your scrapper works with drift between products in the same category, you
 can run:
 
 ```sh
-$ CATEGORY_CHAOS=2 PRODUCT_CHAOS=5 poetry run chaotic_shop
+$ CATEGORY_CHAOS=2 PRODUCT_CHAOS=5 uv run chaotic_shop
 ```
 
 In this case category chaos will distinguish products in categories, and product chaos will
@@ -40,9 +40,18 @@ fuzz the products in the same category.
 ## How to run
 
 ```sh
-$ poetry lock
-$ poetry install
-$ CATEGORY_CHAOS=5 PRODUCT_CHAOS=2 NUMBER_OF_PRODUCTS=1000 poetry run chaotic_shop
+$ uv sync
+$ CATEGORY_CHAOS=5 PRODUCT_CHAOS=2 NUMBER_OF_PRODUCTS=1000 uv run chaotic_shop
+```
+
+## Development
+
+```sh
+$ uv sync                  # install runtime + dev dependencies
+$ uv run pytest            # run tests
+$ uv run ruff check        # lint
+$ uv run ruff format       # format
+$ uv run ty check src      # type-check
 ```
 
 # Docker

@@ -1,19 +1,19 @@
 FROM python:3.13-slim
 
-RUN apt-get update && apt-get install -y curl gpg
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-RUN curl -sSL https://install.python-poetry.org | python3 -
-
-ENV PATH="/root/.local/bin:$PATH"
+ENV UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1 \
+    UV_PROJECT_ENVIRONMENT=/app/.venv \
+    PATH="/app/.venv/bin:$PATH"
 
 WORKDIR /app
 
-COPY pyproject.toml poetry.lock ./
+COPY pyproject.toml uv.lock README.md ./
 COPY src/ src/
 COPY tests/ tests/
-COPY README.md ./
 COPY public/ public/
 
-RUN poetry install
+RUN uv sync --frozen --no-dev
 
-ENTRYPOINT ["poetry", "run", "chaotic_shop"]
+ENTRYPOINT ["uv", "run", "--no-dev", "--frozen", "chaotic_shop"]
