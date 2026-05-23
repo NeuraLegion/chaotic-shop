@@ -1,5 +1,17 @@
-import os
-from collections.abc import Generator
+"""Deterministic, seeded product catalog.
+
+Categories and product attributes are generated from a small dictionary of
+words combined with the product id. Each lookup is independent and idempotent,
+so the same inputs always produce the same outputs without sharing global RNG
+state.
+"""
+
+from __future__ import annotations
+
+import random
+from collections.abc import Iterator
+from dataclasses import dataclass
+from typing import TypedDict
 
 from .names import (
     ADJECTIVES,
@@ -10,113 +22,99 @@ from .names import (
     CATEGORIES_DESCRIPTIONS as CATEGORIES_DESCRIPTIONS,
 )
 
-NUMBER_OF_PRODUCTS = int(os.getenv("NUMBER_OF_PRODUCTS", 1000))
+DEFAULT_NUMBER_OF_PRODUCTS = 1000
+
+# Backwards-compatible aliases retained for ergonomics. ``Catalog`` is the
+# preferred entry point.
+__all__ = [
+    "ADJECTIVES",
+    "CATEGORIES_DESCRIPTIONS",
+    "Catalog",
+    "DEFAULT_NUMBER_OF_PRODUCTS",
+    "DESCRIPTIONS",
+    "NOUNS",
+    "Product",
+]
 
 
-def get_category(id: int) -> str:
-    return ADJECTIVES[id // len(NOUNS) % len(ADJECTIVES)]
+class Product(TypedDict):
+    """Public shape of a generated product."""
+
+    id: int
+    name: str
+    price: str
+    description: str
+    category: str
 
 
-def generate_product_name(id: int) -> str:
-    """
-    Generate a product name by combining an adjective and a noun.
-    """
-    import random
+@dataclass(frozen=True, slots=True)
+class Catalog:
+    """A reproducible product catalog.
 
-    random.seed(id)
-    category = get_category(id)
-    noun_size = len(NOUNS)
-    noun = NOUNS[id % noun_size]
-    return f"{category} {noun} #{id}"
-
-
-def generate_price(id: int) -> str:
-    """
-    Generate a price for a product.
-    """
-    import random
-
-    random.seed(id)
-    price = random.randint(10, 100)
-    return f"${price}"
-
-
-def generate_description(id: int) -> str:
-    """
-    Generate a description for a product.
-    """
-    import random
-
-    random.seed(id)
-
-    return random.choice(DESCRIPTIONS)
-
-
-def generate_product_by_id(id: int) -> dict | None:
-    """
-    Generate a product dictionary by ID.
+    The catalog is fully derived from ``total_products`` plus the static word
+    lists in :mod:`core.names`. Construct one per request lifetime — it holds
+    no mutable state.
     """
 
-    if id < 0 or id > NUMBER_OF_PRODUCTS:
-        return None
+    total_products: int = DEFAULT_NUMBER_OF_PRODUCTS
 
-    return {
-        "id": id,
-        "name": generate_product_name(id),
-        "price": generate_price(id),
-        "description": generate_description(id),
-        "category": get_category(id),
-    }
+    def category_of(self, product_id: int) -> str:
+        return ADJECTIVES[product_id // len(NOUNS) % len(ADJECTIVES)]
 
+    def name_of(self, product_id: int) -> str:
+        category = self.category_of(product_id)
+        noun = NOUNS[product_id % len(NOUNS)]
+        return f"{category} {noun} #{product_id}"
 
-def product_generator() -> Generator[dict]:
-    """
-    Generator function to yield products one by one.
-    """
+    def price_of(self, product_id: int) -> str:
+        rng = random.Random(product_id)
+        return f"${rng.randint(10, 100)}"
 
-    for i in range(NUMBER_OF_PRODUCTS):
-        product = generate_product_by_id(i)
-        if product is not None:
-            yield product
+    def description_of(self, product_id: int) -> str:
+        rng = random.Random(product_id)
+        return rng.choice(DESCRIPTIONS)
 
+    def by_id(self, product_id: int) -> Product | None:
+        if product_id < 0 or product_id >= self.total_products:
+            return None
+        return Product(
+            id=product_id,
+            name=self.name_of(product_id),
+            price=self.price_of(product_id),
+            description=self.description_of(product_id),
+            category=self.category_of(product_id),
+        )
 
-def get_products_by_category(category: str) -> Generator[dict]:
-    index = ADJECTIVES.index(category)
-
-    for i in range(0, NUMBER_OF_PRODUCTS):
-        if i // len(NOUNS) % len(ADJECTIVES) == index:
-            product = generate_product_by_id(i)
+    def __iter__(self) -> Iterator[Product]:
+        for product_id in range(self.total_products):
+            product = self.by_id(product_id)
             if product is not None:
                 yield product
 
+    def by_category(self, category: str) -> Iterator[Product]:
+        if category not in ADJECTIVES:
+            return
+        index = ADJECTIVES.index(category)
+        for product_id in range(self.total_products):
+            if product_id // len(NOUNS) % len(ADJECTIVES) == index:
+                product = self.by_id(product_id)
+                if product is not None:
+                    yield product
 
-def next_product_id_in_category(category: str, id: int) -> int | None:
-    """
-    Get the next product ID in the specified category.
-    """
-    if id < 0 or id >= NUMBER_OF_PRODUCTS - 1:
+    def next_in_category(self, category: str, product_id: int) -> int | None:
+        if category not in ADJECTIVES or product_id < 0:
+            return None
+        index = ADJECTIVES.index(category)
+        for candidate in range(product_id + 1, self.total_products):
+            if candidate // len(NOUNS) % len(ADJECTIVES) == index:
+                return candidate
         return None
 
-    index = ADJECTIVES.index(category)
-
-    for i in range(id + 1, NUMBER_OF_PRODUCTS):
-        if i // len(NOUNS) % len(ADJECTIVES) == index:
-            return i
-
-    return None
-
-
-def previous_product_id_in_category(category: str, id: int) -> int | None:
-    """
-    Get the previous product ID in the specified category.
-    """
-    if id < 0 or id > NUMBER_OF_PRODUCTS:
+    def previous_in_category(self, category: str, product_id: int) -> int | None:
+        if category not in ADJECTIVES or product_id <= 0:
+            return None
+        index = ADJECTIVES.index(category)
+        for candidate in range(product_id - 1, -1, -1):
+            if candidate // len(NOUNS) % len(ADJECTIVES) == index:
+                return candidate
         return None
-
-    index = ADJECTIVES.index(category)
-
-    for i in range(id - 1, -1, -1):
-        if i // len(NOUNS) % len(ADJECTIVES) == index:
-            return i
-
-    return None
